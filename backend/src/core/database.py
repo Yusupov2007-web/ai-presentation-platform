@@ -2,12 +2,12 @@ from collections.abc import AsyncGenerator
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
-from src.core.config import get_settings
+from src.core.config import get_settings, normalize_async_database_url
 
 settings = get_settings()
 
 engine = create_async_engine(
-    settings.DATABASE_URL,
+    normalize_async_database_url(settings.DATABASE_URL),
     echo=settings.DEBUG and settings.APP_ENV == "development",
     future=True,
 )

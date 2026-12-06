@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from src.core.config import get_settings
+from src.core.config import get_settings, normalize_async_database_url
 from src.core.database import Base
 
 # Import all models so Alembic metadata discovers them
@@ -27,7 +27,7 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 settings = get_settings()
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+config.set_main_option("sqlalchemy.url", normalize_async_database_url(settings.DATABASE_URL))
 
 
 def run_migrations_offline() -> None:
