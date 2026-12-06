@@ -39,10 +39,10 @@ class GeminiAIProvider(BaseAIProvider):
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": generation_config,
         }
-        headers = {
-            "Content-Type": "application/json",
-            "x-goog-api-key": self.api_key,
-        }
+        headers = {"Content-Type": "application/json"}
+        is_vertex_express = self.api_key.startswith("AQ.")
+        if not is_vertex_express:
+            headers["x-goog-api-key"] = self.api_key
 
         candidate_models = list(
             dict.fromkeys([self.model, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"])
@@ -51,7 +51,10 @@ class GeminiAIProvider(BaseAIProvider):
         last_error: Exception | None = None
         async with httpx.AsyncClient(timeout=60.0) as client:
             for model_name in candidate_models:
-                url = f"{self.base_url}/{model_name}:generateContent"
+                if is_vertex_express:
+                    url = f"https://aiplatform.googleapis.com/v1/publishers/google/models/{model_name}:generateContent?key={self.api_key}"
+                else:
+                    url = f"{self.base_url}/{model_name}:generateContent"
                 try:
                     response = await client.post(url, json=payload, headers=headers)
                     if response.status_code == 404:
@@ -67,7 +70,9 @@ class GeminiAIProvider(BaseAIProvider):
                         continue
                     raise last_error from exc
             else:
-                raise last_error or RuntimeError("Mos Gemini modeli topilmadi (404).")
+                raise last_error or RuntimeError(
+                    "Mos Gemini modeli topilmadi (404). Google AI Studio'dan 'AIza...' kalitini tekshiring."
+                )
 
         candidates = data.get("candidates", [])
         if not candidates:
