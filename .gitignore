@@ -25,7 +25,8 @@ build/
 .vite/
 
 # Storage & Logs
-storage/
+/storage/
+/backend/storage/
 logs/
 *.log
 *.db
