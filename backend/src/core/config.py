@@ -31,7 +31,7 @@ class Settings(BaseSettings):
 
     STORAGE_DIR: str = "./storage"
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.0-flash"
+    GEMINI_MODEL: str = "gemini-2.5-flash"
     AI_DEFAULT_PROVIDER: str = "gemini"
 
     PAYMENT_TEST_MODE: bool = True

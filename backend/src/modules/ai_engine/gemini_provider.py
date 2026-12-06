@@ -31,7 +31,6 @@ class GeminiAIProvider(BaseAIProvider):
         if not self.api_key:
             raise RuntimeError("GEMINI_API_KEY sozlanmagan.")
 
-        url = f"{self.base_url}/{self.model}:generateContent?key={self.api_key}"
         generation_config: dict = {"temperature": 0.6}
         if json_mode:
             generation_config["responseMimeType"] = "application/json"
@@ -40,11 +39,35 @@ class GeminiAIProvider(BaseAIProvider):
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": generation_config,
         }
+        headers = {
+            "Content-Type": "application/json",
+            "x-goog-api-key": self.api_key,
+        }
 
+        candidate_models = list(
+            dict.fromkeys([self.model, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"])
+        )
+
+        last_error: Exception | None = None
         async with httpx.AsyncClient(timeout=60.0) as client:
-            response = await client.post(url, json=payload)
-            response.raise_for_status()
-            data = response.json()
+            for model_name in candidate_models:
+                url = f"{self.base_url}/{model_name}:generateContent"
+                try:
+                    response = await client.post(url, json=payload, headers=headers)
+                    if response.status_code == 404:
+                        continue
+                    response.raise_for_status()
+                    data = response.json()
+                    break
+                except httpx.HTTPStatusError as exc:
+                    last_error = RuntimeError(
+                        f"Gemini API xatosi ({exc.response.status_code}): {exc.response.text[:200]}"
+                    )
+                    if exc.response.status_code == 404:
+                        continue
+                    raise last_error from exc
+            else:
+                raise last_error or RuntimeError("Mos Gemini modeli topilmadi (404).")
 
         candidates = data.get("candidates", [])
         if not candidates:
