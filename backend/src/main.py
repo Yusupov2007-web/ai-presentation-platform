@@ -15,6 +15,11 @@ from src.modules.academic.router import router as academic_router
 from src.modules.assistant.router import router as assistant_router
 from src.modules.documents.router import router as documents_router
 from src.modules.admin.router import router as admin_router
+from src.modules.bot_webhook.router import (
+    close_bot_session,
+    register_telegram_webhook_if_configured,
+    router as bot_webhook_router,
+)
 
 settings = get_settings()
 
@@ -22,7 +27,9 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Manage application startup and shutdown resources."""
+    await register_telegram_webhook_if_configured()
     yield
+    await close_bot_session()
     await close_redis()
 
 
@@ -58,6 +65,7 @@ def create_app() -> FastAPI:
     app.include_router(assistant_router, prefix=settings.API_V1_PREFIX)
     app.include_router(documents_router, prefix=settings.API_V1_PREFIX)
     app.include_router(admin_router, prefix=settings.API_V1_PREFIX)
+    app.include_router(bot_webhook_router, prefix=settings.API_V1_PREFIX)
 
     return app
 

@@ -40,6 +40,8 @@ services:
         value: '["*"]'
       - key: TELEGRAM_BOT_TOKEN
         sync: false
+      - key: TELEGRAM_WEBAPP_URL
+        value: https://ai-pres-frontend.onrender.com
       - key: GEMINI_API_KEY
         sync: false
       - key: PAYMENT_TEST_MODE

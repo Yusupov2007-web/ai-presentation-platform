@@ -26,6 +26,8 @@ class Settings(BaseSettings):
 
     TELEGRAM_BOT_TOKEN: str = "123456:test-bot-token"
     TELEGRAM_INIT_DATA_MAX_AGE_SECONDS: int = 86400
+    TELEGRAM_WEBAPP_URL: str = "https://ai-pres-frontend.onrender.com"
+    RENDER_EXTERNAL_URL: str = ""
 
     STORAGE_DIR: str = "./storage"
     GEMINI_API_KEY: str = ""
